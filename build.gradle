@@ -72,9 +72,7 @@ allprojects {
                 failOnVersionConflict()
             }
 
-            force 'com.google.errorprone:error_prone_annotations:2.47.0'
-            // conflict in transitive dependencies of checkstyle
-            force 'org.codehaus.plexus:plexus-utils:3.3.0'
+            force 'com.google.errorprone:error_prone_annotations:2.52.0'
         }
     }
 }
@@ -274,6 +272,8 @@ subprojects {
     javadoc {
         onlyIf { project.hasProperty('javadocEnabled') }
         // Note: `source = delombok` is applied by plugin 'io.freefair.lombok' automatically
+        // delombok also copies proto files located next to java sources
+        exclude('**/*.proto')
         failOnError = true
         options {
             tags = [
