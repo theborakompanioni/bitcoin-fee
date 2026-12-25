@@ -6,6 +6,7 @@ import org.tbk.bitcoin.tool.fee.proto.FeeRecommendationRequest.Urgency;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public final class MoreUrgency {
@@ -31,8 +32,8 @@ public final class MoreUrgency {
     }
 
     public static long urgencyToBlockNum(Urgency urgency) {
-        return urgencyToDurationMapping.get(urgency)
-                .dividedBy(MoreBitcoin.averageBlockDuration());
+        Duration duration = Objects.requireNonNull(urgencyToDurationMapping.get(urgency), () -> "Unknown urgency: " + urgency);
+        return duration.dividedBy(MoreBitcoin.averageBlockDuration());
     }
 
     public static Urgency blockNumToUrgency(long blockNum) {
