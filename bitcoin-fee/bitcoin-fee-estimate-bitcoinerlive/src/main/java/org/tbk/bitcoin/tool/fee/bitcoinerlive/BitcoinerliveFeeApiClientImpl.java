@@ -35,7 +35,7 @@ public class BitcoinerliveFeeApiClientImpl implements BitcoinerliveFeeApiClient 
     @SuppressFBWarnings("URF_UNREAD_FIELD")
     private final String apiToken;
 
-    private static class ConfidenceConstants {
+    private static final class ConfidenceConstants {
         static final String LOW = "0.5";
         static final String MEDIUM = "0.8";
         static final String HIGH = "0.9";

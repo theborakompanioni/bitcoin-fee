@@ -5,7 +5,7 @@ import org.tbk.bitcoin.tool.fee.jsonrpc.proto.EstimateSmartFeeResponse;
 
 public interface BitcoinJsonRpcFeeApiClient {
     /**
-     * estimatesmartfee
+     * Calls the bitcoind RPC method {@code estimatesmartfee}.
      *
      * <p>estimatesmartfee conf_target ( "estimate_mode" )
      *
