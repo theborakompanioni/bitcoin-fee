@@ -350,6 +350,10 @@ subprojects {
         reportsDir = rootProject.layout.buildDirectory.dir("./reports/checkstyle/$project.name").get().asFile
     }
     tasks.withType(Checkstyle).configureEach {
+        // do not check generated code (e.g. protobuf), only the sources we maintain
+        def buildDir = layout.buildDirectory.get().asFile
+        exclude { it.file.toPath().startsWith(buildDir.toPath()) }
+
         reports {
             xml.required = false
             html.required = true
