@@ -133,13 +133,13 @@ subprojects {
         exclude('**/mainnet/**')
         exclude('**/*.proto')
 
-        includeEmptyDirs false
+        includeEmptyDirs = false
     }
 
     sourcesJar {
         // needed till duplicate bug in protobuf gradle plugin is resolved.
         // see https://github.com/google/protobuf-gradle-plugin/issues/522 (last checked 2023-01-18)
-        duplicatesStrategy DuplicatesStrategy.EXCLUDE
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
         archiveClassifier.set('sources')
         from sourceSets.main.java
@@ -169,8 +169,8 @@ subprojects {
             exclude('**/mainnet/**')
             exclude('**/*.proto')
 
-            includeEmptyDirs false
-            duplicatesStrategy DuplicatesStrategy.FAIL
+            includeEmptyDirs = false
+            duplicatesStrategy = DuplicatesStrategy.FAIL
         }
 
         bootRun {
@@ -226,8 +226,8 @@ subprojects {
         }
     }
 
-    artifacts {
-        archives testJar
+    tasks.named("assemble") {
+        dependsOn(testJar)
     }
 
     lombok {
@@ -238,20 +238,23 @@ subprojects {
         testLogging {
             // set options for log level LIFECYCLE
             events TestLogEvent.STARTED, TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED
-            showExceptions true
-            exceptionFormat TestExceptionFormat.FULL
-            showCauses true
-            showStackTraces true
+            showExceptions = true
+            exceptionFormat = TestExceptionFormat.FULL
+            showCauses = true
+            showStackTraces = true
+        }
 
-            afterSuite { desc, result ->
-                if (!desc.parent) { // will match the outermost suite
+        addTestListener(new TestListener() {
+            @Override
+            void afterSuite(TestDescriptor suite, TestResult result) {
+                if (!suite.parent) { // will match the outermost suite
                     def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} successes, ${result.failedTestCount} failures, ${result.skippedTestCount} skipped)"
                     def startItem = '|  ', endItem = '  |'
                     def repeatLength = startItem.length() + output.length() + endItem.length()
                     println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
                 }
             }
-        }
+        })
     }
 
     tasks.register('dependencyTree', DependencyReportTask) {}
