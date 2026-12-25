@@ -70,7 +70,7 @@ Then visit `http://localhost:8080` in your browser.
 ## Development
 
 ### Requirements
-- java >=21
+- java >=25 for building (see [.sdkmanrc](.sdkmanrc)), the published artifacts remain compatible with Java 21
 
 ### Build
 ```shell script
