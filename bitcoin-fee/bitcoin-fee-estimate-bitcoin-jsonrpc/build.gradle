@@ -7,8 +7,8 @@ description = 'bitcoin core jsonrpc api fee client package'
 dependencies {
     api project(':bitcoin-fee:bitcoin-fee-estimate-core')
 
-    implementation "io.github.theborakompanioni:bitcoin-jsonrpc-client-core:${bitcoinSpringBootStarterVersion}"
+    implementation libs.bitcoin.jsonrpc.client.core
 
-    testImplementation "io.github.theborakompanioni:bitcoin-jsonrpc-client-starter:${bitcoinSpringBootStarterVersion}"
-    integTestImplementation "io.github.theborakompanioni:spring-testcontainer-bitcoind-starter:${bitcoinSpringBootStarterVersion}"
+    testImplementation libs.bitcoin.jsonrpc.client.starter
+    integTestImplementation libs.spring.testcontainer.bitcoind.starter
 }

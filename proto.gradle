@@ -6,33 +6,33 @@ sourceSets {
             // In addition to the default 'src/main/proto'
             srcDir file('src/main/java')
         }
-        java {
-            srcDir layout.buildDirectory.dir('./generated/source/proto/main/java').get().asFile
-            srcDir layout.buildDirectory.dir('./generated/source/proto/main/grpc').get().asFile
-        }
+        // Generated protobuf/gRPC sources are registered by the protobuf plugin itself.
     }
 }
-configurations.all {
+
+configurations.configureEach {
     resolutionStrategy {
         dependencySubstitution {
-            substitute module("com.google.protobuf:protobuf-javalite") using module("com.google.protobuf:protobuf-java:${protobufVersion}")
+            substitute module("com.google.protobuf:protobuf-javalite") using module("com.google.protobuf:protobuf-java:${rootProject.libs.versions.protobuf.get()}")
         }
     }
 }
 
 dependencies {
-    implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
-    implementation "com.google.protobuf:protobuf-java-util:${protobufVersion}"
+    implementation rootProject.libs.protobuf.java
+    implementation rootProject.libs.protobuf.java.util
 }
 
 protobuf {
-    protoc { artifact = "com.google.protobuf:protoc:${protocVersion}" }
+    protoc { artifact = rootProject.libs.protoc.get().toString() }
 
     plugins {
-        grpc { artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}" }
+        grpc { artifact = rootProject.libs.grpc.protoc.gen.java.get().toString() }
     }
 
     generateProtoTasks {
-        all()*.plugins { grpc {} }
+        all().configureEach { task ->
+            task.plugins { grpc {} }
+        }
     }
 }

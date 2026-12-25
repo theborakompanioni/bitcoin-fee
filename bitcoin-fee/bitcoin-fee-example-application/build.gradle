@@ -17,7 +17,7 @@ dependencies {
     implementation project(':bitcoin-fee:bitcoin-fee-estimate-mempoolspace')
     implementation project(':bitcoin-fee:bitcoin-fee-estimate-strike')
 
-    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocOpenApiVersion}"
+    implementation libs.springdoc.openapi.starter.webmvc.ui
 
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
