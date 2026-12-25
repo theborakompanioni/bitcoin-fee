@@ -38,8 +38,8 @@ public class StrikeFeeProvider extends AbstractFeeProvider {
 
     @Override
     public boolean supports(FeeRecommendationRequest request) {
-        return request.getDesiredConfidence().isEmpty() &&
-               request.getBlockTarget() <= MAX_BLOCK_TARGET;
+        return request.getDesiredConfidence().isEmpty()
+               && request.getBlockTarget() <= MAX_BLOCK_TARGET;
     }
 
     @Override
