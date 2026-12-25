@@ -74,18 +74,28 @@ update-verification:
      dependencies \
      --write-verification-metadata pgp,sha256 --export-keys --write-locks
 
+# update dependency lockfiles
+[group("development")]
+update-lockfiles:
+    @./gradlew \
+     -Dorg.gradle.caching=false \
+     -Dorg.gradle.configureondemand=false \
+     -Dorg.gradle.parallel=false \
+     dependencies dependencyTree \
+     --write-locks
+
 # check style
 [group("development")]
-checkstyle:
-    @./gradlew checkstyleMain checkstyleTest checkstyleIntegTest
+checkstyle *args='':
+    @./gradlew checkstyleMain checkstyleTest checkstyleIntegTest {{args}}
 
 # spot bugs
 [group("development")]
-spotbugs:
-    @./gradlew spotbugsMain spotbugsTest spotbugsIntegTest
+spotbugs *args='':
+    @./gradlew spotbugsMain spotbugsTest spotbugsIntegTest {{args}}
 
 # lint files
 [group("development")]
-lint:
-    @./gradlew autoLintGradle --no-parallel
+lint *args='':
+    @./gradlew autoLintGradle --no-parallel {{args}}
 

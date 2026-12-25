@@ -10,6 +10,7 @@ buildscript {
         classpath libs.spring.boot.plugin
         classpath libs.protobuf.gradle.plugin
     }
+    // https://docs.gradle.org/current/userguide/dependency_locking.html#sec:activate-locking-build-script
     configurations.classpath {
         resolutionStrategy.activateDependencyLocking()
     }
@@ -37,17 +38,6 @@ contacts {
 
 def testcontainersRyukDisabled = System.getenv("TESTCONTAINERS_RYUK_DISABLED") ?: "true"
 
-configurations.configureEach {
-    resolutionStrategy {
-        // check for updates in modules every build
-        cacheChangingModulesFor 0, 'seconds'
-        preferProjectModules()
-        // fail eagerly on version conflict (includes transitive dependencies)
-        // e.g. multiple different versions of the same dependency (group and name are equal)
-        failOnVersionConflict()
-    }
-}
-
 allprojects {
     apply plugin: 'nebula.lint'
 
@@ -64,6 +54,28 @@ allprojects {
         ]
         // duplicate dependency false positives from "compileOnly 'javax.servlet:javax.servlet-api'"
         excludedRules = ['duplicate-dependency-class']
+    }
+
+    dependencyLocking {
+        lockMode = LockMode.STRICT
+        // locks all project configurations (but not the `buildscript` ones)
+        lockAllConfigurations()
+    }
+
+    configurations.configureEach { configuration ->
+        resolutionStrategy {
+            preferProjectModules()
+            // fail eagerly on version conflict (includes transitive dependencies)
+            // e.g. multiple different versions of the same dependency (group and name are equal)
+            // `*ProtoPath` configurations of the protobuf plugin are only used to extract proto files
+            if (!configuration.name.endsWith('ProtoPath')) {
+                failOnVersionConflict()
+            }
+
+            force 'com.google.errorprone:error_prone_annotations:2.47.0'
+            // conflict in transitive dependencies of checkstyle
+            force 'org.codehaus.plexus:plexus-utils:3.3.0'
+        }
     }
 }
 
