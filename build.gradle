@@ -215,10 +215,17 @@ subprojects {
 
         springBoot {
             buildInfo {
-                properties {
-                    // overwrite "time" property to enable reproducible builds
-                    // see https://reproducible-builds.org/docs/timestamps/
-                    time = System.getenv('SOURCE_DATE_EPOCH') ?: null
+                // the build time would change 'build-info.properties' on every build, which makes the task and
+                // all tasks consuming its output (resources, jars, static analysis) never up-to-date.
+                // use SOURCE_DATE_EPOCH (seconds since epoch) if set, otherwise exclude the time to enable
+                // reproducible builds, see https://reproducible-builds.org/docs/timestamps/
+                def sourceDateEpoch = System.getenv('SOURCE_DATE_EPOCH')
+                if (sourceDateEpoch) {
+                    properties {
+                        time = java.time.Instant.ofEpochSecond(Long.parseLong(sourceDateEpoch)).toString()
+                    }
+                } else {
+                    excludes = ['time']
                 }
             }
         }
@@ -292,8 +299,13 @@ subprojects {
 
     tasks.register('dependencyTree', DependencyReportTask) {}
 
+    // javadoc (and 'delombok', which only produces its sources) is built only if requested, e.g. for deployments
+    def javadocEnabled = project.hasProperty('javadocEnabled')
+    tasks.named('delombok') {
+        enabled = javadocEnabled
+    }
     javadoc {
-        onlyIf { project.hasProperty('javadocEnabled') }
+        enabled = javadocEnabled
         // Note: `source = delombok` is applied by plugin 'io.freefair.lombok' automatically
         // delombok also copies proto files located next to java sources
         exclude('**/*.proto')
@@ -316,6 +328,10 @@ subprojects {
         reportsDir = rootProject.layout.buildDirectory.dir("./reports/spotbugs/$project.name").get().asFile
     }
     tasks.withType(SpotBugsTask).configureEach {
+        // each task forks a short-lived jvm: with many tasks running in parallel, the default JIT and GC threads of
+        // every jvm compete for the cpu. compiling with C1 only and a single-threaded GC is ~3x faster overall.
+        // this does not change the analysis or its results.
+        jvmArgs = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC']
         reports {
             html.required = true
             xml.required = false
