@@ -34,7 +34,7 @@
 
     <!-- Suppress all checks in generated proto sources -->
     <module name="SuppressionSingleFilter">
-        <property name="files" value="generated[\\/]source[\\/]proto[\\/]"/>
+        <property name="files" value="generated[\\/]sources?[\\/]proto[\\/]"/>
         <property name="checks" value=".*"/>
     </module>
 
