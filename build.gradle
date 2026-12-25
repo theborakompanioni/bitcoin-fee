@@ -6,9 +6,6 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 buildscript {
-    repositories {
-        mavenCentral()
-    }
     dependencies {
         classpath libs.spring.boot.plugin
         classpath libs.protobuf.gradle.plugin
@@ -101,18 +98,6 @@ subprojects {
         targetCompatibility = JavaVersion.VERSION_21
         toolchain {
             languageVersion = JavaLanguageVersion.of(JavaVersion.VERSION_21.getMajorVersion())
-        }
-    }
-
-    repositories {
-        mavenCentral()
-        maven {
-            // needed for netlayer packages
-            url "https://jitpack.io"
-        }
-        maven {
-            // needed for consensusj
-            url "https://gitlab.com/api/v4/projects/8482916/packages/maven"
         }
     }
 
