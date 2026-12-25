@@ -36,6 +36,9 @@ contacts {
     }
 }
 
+// configurations of tools (static analysis) that are not part of the application
+def toolConfigurationNames = ['checkstyle', 'spotbugs', 'spotbugsPlugins']
+
 def testcontainersRyukDisabled = System.getenv("TESTCONTAINERS_RYUK_DISABLED") ?: "true"
 
 allprojects {
@@ -68,7 +71,8 @@ allprojects {
             // fail eagerly on version conflict (includes transitive dependencies)
             // e.g. multiple different versions of the same dependency (group and name are equal)
             // `*ProtoPath` configurations of the protobuf plugin are only used to extract proto files
-            if (!configuration.name.endsWith('ProtoPath')) {
+            // tool configurations are resolved with the versions the tools declare (see `toolConfigurationNames`)
+            if (!configuration.name.endsWith('ProtoPath') && !toolConfigurationNames.contains(configuration.name)) {
                 failOnVersionConflict()
             }
 
@@ -117,6 +121,22 @@ subprojects {
     dependencyManagement {
         imports {
             mavenBom SpringBootPlugin.BOM_COORDINATES
+        }
+    }
+
+    // the dependency management plugin applies the spring boot bom to every configuration, including those of tools.
+    // it downgrades their dependencies (e.g. spotbugs fails with NoClassDefFoundError due to an older commons-lang3):
+    // resolve tools with the versions they declare. registered after the plugin's rule (in `beforeResolve`), as it
+    // must run last to take effect.
+    toolConfigurationNames.each { toolConfigurationName ->
+        configurations.named(toolConfigurationName) {
+            incoming.beforeResolve {
+                resolutionStrategy.eachDependency { details ->
+                    if (details.requested.version) {
+                        details.useVersion(details.requested.version)
+                    }
+                }
+            }
         }
     }
 
