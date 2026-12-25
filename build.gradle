@@ -149,6 +149,7 @@ subprojects {
         implementation 'org.slf4j:slf4j-api'
 
         implementation rootProject.libs.guava
+        implementation 'org.jspecify:jspecify'
 
         testImplementation 'org.junit.jupiter:junit-jupiter-api'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
