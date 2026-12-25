@@ -66,13 +66,13 @@ javadoc:
 
 # update metadata for dependency verification
 [group("development")]
-update-verification:
+update-verification *args='':
    @./gradlew \
      -Dorg.gradle.caching=false \
      -Dorg.gradle.configureondemand=false \
      -Dorg.gradle.parallel=false \
-     dependencies \
-     --write-verification-metadata pgp,sha256 --export-keys --write-locks
+     dependencies dependencyTree \
+     --write-verification-metadata pgp,sha256 --export-keys --write-locks {{args}}
 
 # update dependency lockfiles
 [group("development")]
