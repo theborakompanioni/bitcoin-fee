@@ -17,6 +17,27 @@
                 can be removed when #600 is merged: https://github.com/spotbugs/spotbugs/pull/1575/files
              -->
             <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
+            <!--
+                'Exceptions in constructors can leave objects partially initialized (Finalizer attacks)':
+                finalization is deprecated for removal (JEP 421) and constructors validating their arguments
+                (e.g. with 'requireNonNull') is the intended design.
+            -->
+            <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+            <!-- coding style rules ('Method intentionally throws RuntimeException', 'Method lists Exception in its throws clause') -->
+            <Bug pattern="THROWS_METHOD_THROWS_RUNTIMEEXCEPTION"/>
+            <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
+            <!--
+                'May expose internal representation by storing/returning an externally mutable object':
+                almost exclusively false positives for objects passed in via dependency injection (e.g. beans, clients).
+            -->
+            <Bug pattern="EI_EXPOSE_REP"/>
+            <Bug pattern="EI_EXPOSE_REP2"/>
+            <!--
+                'Potential CRLF injection in logs': logged values come almost exclusively from trusted sources
+                (e.g. fee estimation apis or bitcoin nodes). Neutralizing log messages is the task of the application's
+                logging configuration (e.g. a JSON encoder or a pattern with '%replace(%msg){...}').
+            -->
+            <Bug pattern="CRLF_INJECTION_LOGS"/>
         </Or>
     </Match>
     <Match>
@@ -27,9 +48,6 @@
             <Bug pattern="ENTITY_LEAK"/>
             <!-- disable 'Spring CSRF protection disabled' warning in example apps -->
             <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
-            <!-- disable minor 'include CRLF characters into log messages' warning in example apps -->
-            <Bug pattern="CRLF_INJECTION_LOGS"/>
-            <Bug pattern="CT_CONSTRUCTOR_THROW"/>
         </Or>
     </Match>
     <Match>
@@ -44,13 +62,6 @@
         </Or>
     </Match>
 
-
-    <Match>
-        <!-- disable some known risks or minor warnings in test classes -->
-        <Class name="~.*Test"/>
-        <!-- disable minor 'include CRLF characters into log messages' warning in test classes -->
-        <Bug pattern="CRLF_INJECTION_LOGS"/>
-    </Match>
 
     <Match>
         <!-- prevents jMolecules class name pattern errors, e.g. 'The class name$jMolecules$oTL6KGeP doesn't start with an upper case letter' -->
@@ -73,12 +84,18 @@
             <Class name="~org\.tbk\.bitcoin\.fee\.example\..*\.proto\..*"/>
         </Or>
         <Or>
+            <!-- e.g. unchecked casts in the generated converters of map and enum fields -->
+            <Bug pattern="BC_UNCONFIRMED_CAST"/>
             <Bug pattern="DLS_DEAD_LOCAL_STORE"/>
             <Bug pattern="EI_EXPOSE_REP"/>
             <Bug pattern="EI_EXPOSE_REP2"/>
             <Bug pattern="MS_EXPOSE_REP"/>
             <Bug pattern="PI_DO_NOT_REUSE_PUBLIC_IDENTIFIERS_CLASS_NAMES"/>
             <Bug pattern="SE_BAD_FIELD"/>
+            <!-- e.g. switch statements of generated parse methods -->
+            <Bug pattern="SF_SWITCH_FALLTHROUGH"/>
+            <!-- generated messages have a serializable default instance by design -->
+            <Bug pattern="SING_SINGLETON_IMPLEMENTS_SERIALIZABLE"/>
             <Bug pattern="UC_USELESS_VOID_METHOD"/>
             <Bug pattern="UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR"/>
         </Or>
